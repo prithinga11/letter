@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farewell ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --deep: #0a0f2e;
+      --navy: #0d1b4b;
+      --mid: #1a3a7c;
+      --sky: #2c6fcc;
+      --glow: #5fb3ff;
+      --soft: #a8d4ff;
+      --star: #ffe87c;
+      --star-glow: #ffd700;
+      --white: #f0f8ff;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Cormorant Garamond', serif;
+      background: var(--deep);
+      overflow: hidden;
+    }
+
+    /* ── Starfield bg ── */
+    .sky {
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 30% 20%, #1a3a7c 0%, #0a0f2e 60%),
+                  radial-gradient(ellipse at 80% 80%, #0d2060 0%, transparent 50%);
+      overflow: hidden;
+    }
+
+    .twinkling-star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50%       { opacity: var(--max-op, 0.8); transform: scale(1); }
+    }
+
+    /* ── Floating particles ── */
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--soft);
+      animation: float var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-10vh) translateX(var(--drift, 30px)); opacity: 0; }
+    }
+
+    /* ── Center stage ── */
+    .stage {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 10;
+    }
+
+    /* ── "Click the star" hint ── */
+    .hint {
+      font-family: 'Dancing Script', cursive;
+      color: var(--soft);
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeHint 2s ease 1.5s forwards;
+    }
+    @keyframes fadeHint {
+      to { opacity: 0.75; }
+    }
+
+    /* ── The Big Star ── */
+    .star-wrap {
+      position: relative;
+      cursor: pointer;
+      animation: floatStar 4s ease-in-out infinite;
+    }
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-16px); }
+    }
+
+    .star-wrap:hover .star-svg { filter: drop-shadow(0 0 28px var(--star-glow)); transform: scale(1.08); }
+
+    .star-svg {
+      width: 120px; height: 120px;
+      transition: transform 0.3s ease, filter 0.3s ease;
+      filter: drop-shadow(0 0 18px var(--star-glow));
+    }
+
+    .star-svg polygon {
+      fill: var(--star);
+      stroke: #fffde0;
+      stroke-width: 1.5;
+      animation: starPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes starPulse {
+      0%, 100% { fill: var(--star); }
+      50%       { fill: #fff4b0; }
+    }
+
+    /* ripple on click */
+    .ripple {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,232,124,0.4), transparent 70%);
+      pointer-events: none;
+    }
+    .ripple.go {
+      animation: rippleOut 0.7s ease forwards;
+    }
+    @keyframes rippleOut {
+      to { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+    }
+
+    /* ── Envelope / Letter overlay ── */
+    .overlay {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .overlay.open {
+      pointer-events: all;
+      opacity: 1;
+    }
+
+    /* dark backdrop */
+    .backdrop {
+      position: absolute; inset: 0;
+      background: rgba(5, 10, 30, 0.85);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .overlay.open .backdrop { opacity: 1; }
+
+    /* envelope container */
+    .envelope-scene {
+      position: relative; z-index: 2;
+      width: min(680px, 92vw);
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* envelope body */
+    .envelope {
+      width: 100%;
+      background: linear-gradient(135deg, #1a3a7c, #0d2060);
+      border: 1.5px solid rgba(91,179,255,0.3);
+      border-radius: 4px 4px 16px 16px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(91,179,255,0.2), 0 30px 80px rgba(0,0,0,0.6);
+      transform: scale(0.6) translateY(60px);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(.34,1.56,.64,1), opacity 0.5s ease;
+    }
+    .overlay.open .envelope {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      transition-delay: 0.2s;
+    }
+
+    /* envelope flap */
+    .flap {
+      width: 100%; height: 60px;
+      background: linear-gradient(180deg, #2563b0, #1a3a7c);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1.5px solid rgba(91,179,255,0.25);
+    }
+
+    /* letter inside */
+    .letter-paper {
+      background: linear-gradient(160deg, #f0f8ff 0%, #e8f4ff 100%);
+      margin: 20px 24px 28px;
+      border-radius: 8px;
+      padding: 36px 36px 40px;
+      color: #1a2a4a;
+      position: relative;
+      box-shadow: inset 0 0 30px rgba(91,179,255,0.08), 0 4px 20px rgba(0,0,0,0.3);
+      animation: none;
+      max-height: 60vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sky) transparent;
+    }
+
+    /* decorative lines on paper */
+    .letter-paper::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        transparent, transparent 27px,
+        rgba(91,179,255,0.12) 27px, rgba(91,179,255,0.12) 28px
+      );
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .letter-date {
+      font-family: 'Dancing Script', cursive;
+      font-size: 0.95rem;
+      color: var(--sky);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .letter-salutation {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.6rem;
+      color: #1a3a7c;
+      margin-bottom: 18px;
+    }
+
+    .letter-body p {
+      font-size: 1.05rem;
+      line-height: 1.95;
+      color: #1e2d50;
+      margin-bottom: 14px;
+      font-weight: 300;
+    }
+
+    .letter-sign {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: #1a3a7c;
+      margin-top: 24px;
+      text-align: right;
+    }
+
+    /* little hearts decoration */
+    .hearts {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #5fb3ff;
+      margin: 10px 0 0;
+      letter-spacing: 6px;
+      opacity: 0.7;
+    }
+
+    /* close button */
+    .close-btn {
+      margin-top: 18px;
+      background: none;
+      border: 1.5px solid rgba(91,179,255,0.4);
+      color: var(--soft);
+      padding: 10px 32px;
+      border-radius: 30px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease, opacity 0.5s 0.6s, transform 0.5s 0.6s;
+      backdrop-filter: blur(4px);
+    }
+    .overlay.open .close-btn {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .close-btn:hover {
+      background: rgba(91,179,255,0.12);
+      border-color: var(--glow);
+      color: white;
+    }
+
+    /* floating mini stars around letter */
+    .mini-star {
+      position: absolute;
+      font-size: 1rem;
+      animation: orbitStar 6s linear infinite;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    @keyframes orbitStar {
+      0%   { transform: rotate(0deg) translateX(320px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(320px) rotate(-360deg); }
+    }
+
+    /* confetti on open */
+    .confetti-piece {
+      position: fixed;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall var(--dur, 2s) ease-in var(--delay, 0s) forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) translateX(var(--drift, 40px)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="stage">
+  <div class="star-wrap" id="starBtn" title="Open the letter">
+    <div class="ripple" id="ripple"></div>
+    <svg class="star-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" filter="url(#glow)"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Letter Overlay -->
+<div class="overlay" id="overlay">
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="envelope-scene">
+    <!-- orbiting mini star -->
+    <span class="mini-star" style="animation-delay:0s">⭐</span>
+
+    <div class="envelope">
+      <div class="flap"></div>
+      <div class="letter-paper">
+
+        <!-- ✏️ EDIT YOUR LETTER BELOW ✏️ -->
+
+        <span class="letter-date">May 2026</span>
+
+        <div class="letter-salutation">Dear Naresh Na,</div>
+
+        <div class="letter-body">
+          <p>
+            I don't even know where to start… it's only been around 8 months since I got to know you, but somehow, in that short time, you became someone really close to me.
+          </p>
+          <p>
+            People might call you rude, but to me, you've always been nothing but kind and sweet. You came into my life at a time when my gang was falling apart, and honestly, I'm so grateful that I met you then. I'm also really happy that because of you, I got to know Gopi Anna too.
+          </p>
+          <p>
+            The time we spent together might not have been very long, but it truly meant a lot to me. I've always cherished the bond we share, and I just hope it lasts for a long time.
+          </p>
+          <p>
+            All I really want to say is… thank you, Anna. Thank you for being there for me, for listening to my problems patiently. You've been such a strong support system, and it means more than you know. And no matter what happens, I'll always be on your side.
+          </p>
+          <p>
+            I'm really glad I got to know you. I wish you all the happiness, success, and amazing things in your future. May all your plans turn out even better than you expect, and may you always have that smile on your face.
+          </p>
+          <p>
+            This graduation shouldn't be the end of our bond — I truly hope it never fades. And I hope you remember me, even as time passes.
+          </p>
+          <p>
+            I'll really miss seeing you on campus… it won't feel the same without you. But it's okay. I'm just wishing you the very best for everything that's coming your way.
+          </p>
+        </div>
+
+        <div class="letter-sign">
+          With all the love,<br/>
+          Prithingaa 💙
+        </div>
+
+        <div class="hearts">· · · ✦ · · ·</div>
+
+      </div><!-- /letter-paper -->
+    </div><!-- /envelope -->
+
+    <button class="close-btn" id="closeBtn">✕ &nbsp; close</button>
+  </div>
+</div>
+
+<script>
+  /* ── Generate tiny twinkling bg stars ── */
+  const sky = document.getElementById('sky');
+  for (let i = 0; i < 140; i++) {
+    const s = document.createElement('div');
+    s.className = 'twinkling-star';
+    const size = Math.random() * 2.5 + 0.8;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --d:${(Math.random()*4+2).toFixed(1)}s;
+      --delay:${(Math.random()*5).toFixed(1)}s;
+      --max-op:${(Math.random()*0.6+0.3).toFixed(2)};
+    `;
+    sky.appendChild(s);
+  }
+
+  /* ── Floating particles ── */
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      --dur:${(Math.random()*8+6).toFixed(1)}s;
+      --delay:${(Math.random()*8).toFixed(1)}s;
+      --drift:${(Math.random()*80-40).toFixed(0)}px;
+    `;
+    sky.appendChild(p);
+  }
+
+  /* ── Star click → open letter ── */
+  const starBtn  = document.getElementById('starBtn');
+  const overlay  = document.getElementById('overlay');
+  const ripple   = document.getElementById('ripple');
+  const closeBtn = document.getElementById('closeBtn');
+  const backdrop = document.getElementById('backdrop');
+
+  function openLetter() {
+    // ripple
+    ripple.classList.remove('go');
+    void ripple.offsetWidth;
+    ripple.classList.add('go');
+
+    // confetti burst
+    const colors = ['#ffe87c','#5fb3ff','#a8d4ff','#ffd0f0','#b0ffdc'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${40 + Math.random()*20}%;
+        top:40%;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        --dur:${(Math.random()*1.2+1).toFixed(2)}s;
+        --delay:${(Math.random()*0.4).toFixed(2)}s;
+        --drift:${(Math.random()*200-100).toFixed(0)}px;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+
+    setTimeout(() => { overlay.classList.add('open'); }, 200);
+  }
+
+  function closeLetter() {
+    overlay.classList.remove('open');
+  }
+
+  starBtn.addEventListener('click', openLetter);
+  closeBtn.addEventListener('click', closeLetter);
+  backdrop.addEventListener('click', closeLetter);
+</script>
+</body>
+</html>
